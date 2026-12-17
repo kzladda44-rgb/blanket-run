@@ -46,7 +46,7 @@ takes a donor's city/area and what they want to give, and replies with:
    help desk, community hall) and what to check before going,
 3. A short, practical packing/handover checklist.
 
-Try the AI helper: **[PARTYROCK-URL]** *(link added after publishing)*
+Try the AI helper: **https://partyrock.aws/u/kzl10037587/4azczv7vEmLI/Blanket-Run-Helper-for-Winter-Donations** *(link added after publishing)*
 
 The split is deliberate: the foundation model (Amazon Bedrock via PartyRock)
 handles guidance and conversation; the deterministic board logic (donations,
