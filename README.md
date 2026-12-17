@@ -6,6 +6,8 @@ need them most — and lets local volunteers claim and complete the pickups.
 
 Built for **Winter Hacks (WeMakeDevs × AWS)**, December 2026.
 
+**Live app:** https://blanket-run.pages.dev/ · **AI Helper (Amazon Bedrock via PartyRock):** https://partyrock.aws/u/kzl10037587/4azczv7vEmLI/Blanket-Run-Helper-for-Winter-Donations
+
 > **Honest demo note:** this build stores entries only in your browser
 > (`localStorage`). The pre-loaded entries are clearly labelled **sample** —
 > no real donations are moved by this demo yet.
