@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blanket Run — Sardi me kisi ko garam rakho</title>
+<meta name="description" content="Blanket Run connects people donating blankets and jackets in winter with the people and collection points that need them most.">
+<style>
+  :root{
+    --bg:#fff8f0; --card:#ffffff; --ink:#2b2118; --muted:#7a6a5c;
+    --warm:#e8590c; --warm-dark:#c24e02; --warm-soft:#ffe8d6;
+    --green:#2b8a3e; --green-soft:#d3f9d8; --amber:#e67700; --amber-soft:#fff3bf;
+    --border:#f0e2d4; --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55;}
+  .wrap{max-width:960px; margin:0 auto; padding:16px;}
+  header.hero{
+    background:linear-gradient(135deg,#e8590c,#f08c00); color:#fff;
+    border-radius:0 0 28px 28px; padding:40px 20px 32px; text-align:center;
+  }
+  header.hero h1{font-size:2.2rem; letter-spacing:-.5px;}
+  header.hero p{max-width:560px; margin:10px auto 0; opacity:.95;}
+  .demo-badge{
+    display:inline-block; margin-top:16px; background:rgba(255,255,255,.2);
+    border:1px solid rgba(255,255,255,.55); color:#fff; padding:4px 14px;
+    border-radius:999px; font-size:.82rem; font-weight:600;
+  }
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 0;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; text-align:center;}
+  .stat b{font-size:1.7rem; color:var(--warm); display:block;}
+  .stat span{font-size:.82rem; color:var(--muted);}
+  nav.tabs{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 18px;}
+  nav.tabs button{
+    flex:1; min-width:130px; padding:12px; border-radius:999px; cursor:pointer;
+    border:2px solid var(--warm); background:#fff; color:var(--warm-dark);
+    font-weight:700; font-size:.95rem;
+  }
+  nav.tabs button.active{background:var(--warm); color:#fff;}
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:16px;}
+  .card h2{font-size:1.25rem; margin-bottom:6px;}
+  .card p.sub{color:var(--muted); font-size:.92rem; margin-bottom:16px;}
+  label{display:block; font-weight:600; font-size:.9rem; margin:14px 0 6px;}
+  input,select,textarea{
+    width:100%; padding:12px; border:1.5px solid var(--border); border-radius:10px;
+    font-size:1rem; font-family:inherit; background:#fffdfa;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--warm); border-color:var(--warm);}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:560px){.row{grid-template-columns:1fr;} .stats{grid-template-columns:1fr 1fr 1fr;} header.hero h1{font-size:1.8rem;}}
+  .btn{
+    display:inline-block; margin-top:18px; padding:13px 26px; border:none; cursor:pointer;
+    background:var(--warm); color:#fff; font-weight:700; font-size:1rem; border-radius:999px;
+  }
+  .btn:hover{background:var(--warm-dark);}
+  .btn.small{padding:8px 16px; font-size:.88rem; margin-top:10px;}
+  .btn.green{background:var(--green);}
+  .btn.ghost{background:#fff; color:var(--warm-dark); border:2px solid var(--warm);}
+  .entry{border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:12px; background:#fffdfa;}
+  .entry h3{font-size:1.02rem;}
+  .entry .meta{color:var(--muted); font-size:.88rem; margin-top:2px;}
+  .pill{display:inline-block; padding:2px 10px; border-radius:999px; font-size:.75rem; font-weight:700; margin-left:6px; vertical-align:middle;}
+  .pill.urgent{background:#ffe3e3; color:#c92a2a;}
+  .pill.open{background:var(--amber-soft); color:var(--amber);}
+  .pill.claimed{background:var(--warm-soft); color:var(--warm-dark);}
+  .pill.done{background:var(--green-soft); color:var(--green);}
+  .pill.demo{background:#e7f5ff; color:#1971c2;}
+  .empty{color:var(--muted); text-align:center; padding:24px 0;}
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(80px);
+    background:var(--ink); color:#fff; padding:12px 22px; border-radius:999px;
+    font-weight:600; transition:transform .3s; z-index:50; max-width:92vw; text-align:center;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  footer{text-align:center; color:var(--muted); font-size:.85rem; padding:28px 16px 40px;}
+  .ai-box{background:linear-gradient(135deg,#fff4e6,#ffe8d6); border:1px solid var(--warm-soft);}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>🧣 Blanket Run</h1>
+  <p>Sardi me kisi ko garam rakho. Donate a blanket or jacket, and Blanket Run connects you with the collection points and people who need it most — right in your area.</p>
+  <span class="demo-badge">Demo version — sample entries are labelled, no real donations yet</span>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="statDonations">0</b><span>donations offered</span></div>
+    <div class="stat"><b id="statNeeds">0</b><span>open needs</span></div>
+    <div class="stat"><b id="statDone">0</b><span>pickups done</span></div>
+  </div>
+
+  <nav class="tabs">
+    <button id="tab-donate" class="active" onclick="showTab('donate')">❤️ Donate</button>
+    <button id="tab-needs" onclick="showTab('needs')">📍 Needs Board</button>
+    <button id="tab-volunteer" onclick="showTab('volunteer')">🛵 Volunteer</button>
+  </nav>
+
+  <!-- DONATE -->
+  <section id="panel-donate" class="panel active">
+    <div class="card">
+      <h2>Donate a blanket / jacket</h2>
+      <p class="sub">Jo bhi ghar me extra hai, kisi ke kaam aayega. Fill this in — a volunteer nearby can claim the pickup.</p>
+      <form id="donateForm">
+        <label for="dName">Your name</label>
+        <input id="dName" required maxlength="60" placeholder="e.g. Rahul">
+        <div class="row">
+          <div>
+            <label for="dItem">What are you donating?</label>
+            <select id="dItem">
+              <option>Blanket</option>
+              <option>Quilt / Razai</option>
+              <option>Jacket</option>
+              <option>Sweater / Hoodie</option>
+              <option>Woollen cap + gloves</option>
+              <option>Shawl</option>
+              <option>Other warm clothing</option>
+            </select>
+          </div>
+          <div>
+            <label for="dQty">Quantity</label>
+            <input id="dQty" type="number" min="1" max="500" value="1" required>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="dCity">City</label>
+            <input id="dCity" required maxlength="60" placeholder="e.g. Patna">
+          </div>
+          <div>
+            <label for="dArea">Area / locality</label>
+            <input id="dArea" required maxlength="80" placeholder="e.g. Kankarbagh">
+          </div>
+        </div>
+        <label for="dContact">How should the volunteer reach you?</label>
+        <select id="dContact">
+          <option>I will drop it at a collection point</option>
+          <option>WhatsApp me to coordinate pickup</option>
+          <option>Call me to coordinate pickup</option>
+        </select>
+        <label for="dNote">Anything else? (optional)</label>
+        <textarea id="dNote" rows="2" maxlength="200" placeholder="e.g. Good condition, washed. Available after 6 PM."></textarea>
+        <button class="btn" type="submit">Offer donation ❤️</button>
+      </form>
+    </div>
+
+    <div class="card ai-box">
+      <h2>🤖 Not sure where it is needed most?</h2>
+      <p class="sub">Ask our AI helper (Amazon Bedrock via PartyRock) — it suggests the nearest collection point and what is most needed right now.</p>
+      <a class="btn ghost" id="aiHelperLink" href="#" target="_blank" rel="noopener">Ask Blanket Run Helper</a>
+    </div>
+
+    <div class="card">
+      <h2>Recent donation offers</h2>
+      <p class="sub">Newest first. Entries marked <span class="pill demo">sample</span> are demo data.</p>
+      <div id="donationList"></div>
+    </div>
+  </section>
+
+  <!-- NEEDS BOARD -->
+  <section id="panel-needs" class="panel">
+    <div class="card">
+      <h2>📍 Needs board — kahan sabse zyada zarurat hai</h2>
+      <p class="sub">Collection points and community requests. Urgent ones are on top.</p>
+      <div id="needsList"></div>
+    </div>
+    <div class="card">
+      <h2>Add a need / collection point</h2>
+      <p class="sub">Running a shelter, school drive or mohalla collection? Post what you need.</p>
+      <form id="needForm">
+        <label for="nPlace">Place / organisation</label>
+        <input id="nPlace" required maxlength="80" placeholder="e.g. City Night Shelter">
+        <div class="row">
+          <div>
+            <label for="nCity">City</label>
+            <input id="nCity" required maxlength="60" placeholder="e.g. Delhi">
+          </div>
+          <div>
+            <label for="nArea">Area / locality</label>
+            <input id="nArea" required maxlength="80" placeholder="e.g. Yamuna Bank">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="nItem">Most needed right now</label>
+            <select id="nItem">
+              <option>Blankets</option>
+              <option>Quilts / Razai</option>
+              <option>Jackets</option>
+              <option>Sweaters / Hoodies</option>
+              <option>Woollen caps + gloves</option>
+              <option>Shawls</option>
+              <option>Any warm clothing</option>
+            </select>
+          </div>
+          <div>
+            <label for="nQty">How many needed?</label>
+            <input id="nQty" type="number" min="1" max="10000" value="20" required>
+          </div>
+        </div>
+        <label for="nUrgency">Urgency</label>
+        <select id="nUrgency">
+          <option value="normal">Normal</option>
+          <option value="urgent">Urgent — people sleeping outside tonight</option>
+        </select>
+        <button class="btn" type="submit">Post this need</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VOLUNTEER -->
+  <section id="panel-volunteer" class="panel">
+    <div class="card">
+      <h2>🛵 Volunteer pickups</h2>
+      <p class="sub">Claim a pickup near you, collect from the donor, drop it at the nearest collection point, then mark it done. Chhoti si ride, badi si madad.</p>
+      <label for="vName">Your name (for claiming)</label>
+      <input id="vName" maxlength="60" placeholder="e.g. Priya">
+      <div id="pickupList" style="margin-top:18px;"></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Blanket Run — built for Winter Hacks (WeMakeDevs × AWS), Dec 2026.<br>
+  Demo build: entries are stored only in your browser (localStorage). Sample entries are labelled — this demo does not move real donations yet.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- Blanket Run core logic (pure functions, testable in Node) ---------- */
+var STORAGE_KEY = "blanket-run-v1";
+
+function seedData() {
+  return {
+    donations: [
+      { id: "seed-d1", name: "Sample donor", item: "Blanket", qty: 3, city: "Patna", area: "Kankarbagh", contact: "I will drop it at a collection point", note: "Washed, good condition.", status: "open", claimedBy: "", demo: true, createdAt: 1 },
+      { id: "seed-d2", name: "Sample donor", item: "Jacket", qty: 2, city: "Delhi", area: "Lajpat Nagar", contact: "WhatsApp me to coordinate pickup", note: "Sizes M and L.", status: "open", claimedBy: "", demo: true, createdAt: 2 },
+      { id: "seed-d3", name: "Sample donor", item: "Quilt / Razai", qty: 1, city: "Madhubani", area: "Station Road", contact: "Call me to coordinate pickup", note: "", status: "claimed", claimedBy: "Sample volunteer", demo: true, createdAt: 3 }
+    ],
+    needs: [
+      { id: "seed-n1", place: "Sample: City Night Shelter", city: "Delhi", area: "Yamuna Bank", item: "Blankets", qty: 60, urgency: "urgent", demo: true, createdAt: 1 },
+      { id: "seed-n2", place: "Sample: Railway Station Help Desk", city: "Patna", area: "Patna Junction", item: "Woollen caps + gloves", qty: 40, urgency: "urgent", demo: true, createdAt: 2 },
+      { id: "seed-n3", place: "Sample: Community Hall Collection", city: "Madhubani", area: "Town Hall", item: "Any warm clothing", qty: 100, urgency: "normal", demo: true, createdAt: 3 }
+    ]
+  };
+}
+
+function sortNeeds(needs) {
+  return needs.slice().sort(function (a, b) {
+    var ua = a.urgency === "urgent" ? 0 : 1;
+    var ub = b.urgency === "urgent" ? 0 : 1;
+    if (ua !== ub) return ua - ub;
+    return b.createdAt - a.createdAt;
+  });
+}
+
+function computeStats(state) {
+  var done = state.donations.filter(function (d) { return d.status === "done"; }).length;
+  return { donations: state.donations.length, needs: state.needs.length, done: done };
+}
+
+function claimPickup(state, id, volunteerName) {
+  var d = state.donations.find(function (x) { return x.id === id; });
+  if (!d || d.status !== "open") return false;
+  d.status = "claimed";
+  d.claimedBy = volunteerName || "A volunteer";
+  return true;
+}
+
+function completePickup(state, id) {
+  var d = state.donations.find(function (x) { return x.id === id; });
+  if (!d || d.status !== "claimed") return false;
+  d.status = "done";
+  return true;
+}
+
+function makeId(prefix) {
+  return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+}
+
+/* ---------- Browser-only UI ---------- */
+if (typeof document !== "undefined") {
+  var state = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { var parsed = JSON.parse(raw); if (parsed.donations && parsed.needs) return parsed; }
+    } catch (e) { /* fall through to seed */ }
+    var seeded = seedData();
+    save(seeded);
+    return seeded;
+  }
+  function save(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(function () { t.classList.remove("show"); }, 3200);
+  }
+  window.showTab = function (name) {
+    ["donate", "needs", "volunteer"].forEach(function (n) {
+      document.getElementById("panel-" + n).classList.toggle("active", n === name);
+      document.getElementById("tab-" + n).classList.toggle("active", n === name);
+    });
+  };
+
+  function statusPill(d) {
+    if (d.status === "done") return '<span class="pill done">delivered ✓</span>';
+    if (d.status === "claimed") return '<span class="pill claimed">pickup claimed</span>';
+    return '<span class="pill open">awaiting pickup</span>';
+  }
+
+  function render() {
+    var stats = computeStats(state);
+    document.getElementById("statDonations").textContent = stats.donations;
+    document.getElementById("statNeeds").textContent = stats.needs;
+    document.getElementById("statDone").textContent = stats.done;
+
+    var donations = state.donations.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+    document.getElementById("donationList").innerHTML = donations.length ? donations.map(function (d) {
+      return '<div class="entry"><h3>' + esc(d.qty) + " × " + esc(d.item) + statusPill(d) +
+        (d.demo ? '<span class="pill demo">sample</span>' : "") + "</h3>" +
+        '<div class="meta">' + esc(d.area) + ", " + esc(d.city) + " · by " + esc(d.name) +
+        (d.note ? "<br>" + esc(d.note) : "") + "</div></div>";
+    }).join("") : '<div class="empty">No donation offers yet — pehla wala tumhara ho sakta hai ❤️</div>';
+
+    var needs = sortNeeds(state.needs);
+    document.getElementById("needsList").innerHTML = needs.length ? needs.map(function (n) {
+      return '<div class="entry"><h3>' + esc(n.place) +
+        (n.urgency === "urgent" ? '<span class="pill urgent">urgent</span>' : "") +
+        (n.demo ? '<span class="pill demo">sample</span>' : "") + "</h3>" +
+        '<div class="meta">Needs <b>' + esc(n.qty) + " × " + esc(n.item) + "</b> · " +
+        esc(n.area) + ", " + esc(n.city) + "</div></div>";
+    }).join("") : '<div class="empty">No open needs posted yet.</div>';
+
+    var pickups = donations.filter(function (d) { return d.status !== "done"; });
+    document.getElementById("pickupList").innerHTML = pickups.length ? pickups.map(function (d) {
+      var action = "";
+      if (d.status === "open") {
+        action = '<button class="btn small" onclick="claim(\'' + d.id + '\')">Claim this pickup 🛵</button>';
+      } else if (d.status === "claimed") {
+        action = '<div class="meta">Claimed by ' + esc(d.claimedBy) + '</div>' +
+          '<button class="btn small green" onclick="complete(\'' + d.id + '\')">Mark delivered ✓</button>';
+      }
+      return '<div class="entry"><h3>' + esc(d.qty) + " × " + esc(d.item) + statusPill(d) +
+        (d.demo ? '<span class="pill demo">sample</span>' : "") + "</h3>" +
+        '<div class="meta">From ' + esc(d.name) + " · " + esc(d.area) + ", " + esc(d.city) +
+        "<br>" + esc(d.contact) + (d.note ? "<br>" + esc(d.note) : "") + "</div>" + action + "</div>";
+    }).join("") : '<div class="empty">Sab pickups ho gaye! 🎉 Nayi donation aate hi yahan dikhegi.</div>';
+  }
+
+  window.claim = function (id) {
+    var name = document.getElementById("vName").value.trim();
+    if (!name) { toast("Pehle apna naam likho, phir claim karo 🙂"); document.getElementById("vName").focus(); return; }
+    if (claimPickup(state, id, name)) { save(); render(); toast("Pickup claimed! Donor se coordinate kar lo 🛵"); }
+  };
+  window.complete = function (id) {
+    if (completePickup(state, id)) { save(); render(); toast("Delivered! Kisi ki raat garam ho gayi 🧣"); }
+  };
+
+  document.getElementById("donateForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    state.donations.push({
+      id: makeId("d"),
+      name: document.getElementById("dName").value.trim(),
+      item: document.getElementById("dItem").value,
+      qty: Math.max(1, parseInt(document.getElementById("dQty").value, 10) || 1),
+      city: document.getElementById("dCity").value.trim(),
+      area: document.getElementById("dArea").value.trim(),
+      contact: document.getElementById("dContact").value,
+      note: document.getElementById("dNote").value.trim(),
+      status: "open", claimedBy: "", demo: false, createdAt: Date.now()
+    });
+    save(); render(); ev.target.reset(); document.getElementById("dQty").value = 1;
+    toast("Shukriya! Tumhari donation offer list ho gayi ❤️");
+    showTab("volunteer");
+  });
+
+  document.getElementById("needForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    state.needs.push({
+      id: makeId("n"),
+      place: document.getElementById("nPlace").value.trim(),
+      city: document.getElementById("nCity").value.trim(),
+      area: document.getElementById("nArea").value.trim(),
+      item: document.getElementById("nItem").value,
+      qty: Math.max(1, parseInt(document.getElementById("nQty").value, 10) || 1),
+      urgency: document.getElementById("nUrgency").value,
+      demo: false, createdAt: Date.now()
+    });
+    save(); render(); ev.target.reset(); document.getElementById("nQty").value = 20;
+    toast("Need post ho gayi — donors ko dikhegi 📍");
+  });
+
+  render();
+}
+
+/* Export for Node tests */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { seedData: seedData, sortNeeds: sortNeeds, computeStats: computeStats, claimPickup: claimPickup, completePickup: completePickup };
+}
+</script>
+</body>
+</html>
